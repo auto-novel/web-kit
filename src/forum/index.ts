@@ -3,6 +3,7 @@ import type { KyInstance } from 'ky';
 export { default as UserModerationDialog } from './UserModerationDialog.vue';
 export { default as UserBlacklistDialog } from './UserBlacklistDialog.vue';
 export { default as CommentRulesNotice } from './CommentRulesNotice.vue';
+export { default as ReportDialog } from './ReportDialog.vue';
 
 /** Resource types registered with the forum service. */
 export type CommentType = string;
@@ -43,6 +44,27 @@ export interface CreateCommentRequest {
 
 export interface UpdateCommentRequest {
   content: string;
+}
+
+export type ReportTargetType = 0 | 1;
+
+export interface CreateReportRequest {
+  targetType: ReportTargetType;
+  targetId: number;
+  reason: string;
+  detail?: string;
+}
+
+export interface Report {
+  id: number;
+  targetType: ReportTargetType;
+  targetId: number;
+  reason: string;
+  detail: string;
+  reporterId: number;
+  reporterUsername: string;
+  status: number;
+  createdAt: string;
 }
 
 export interface ForumApiOptions {
@@ -122,6 +144,9 @@ export function createForumApi(options: ForumApiOptions) {
       await client.put(`${commentPath}/${commentId}/status`, {
         json: { status },
       });
+    },
+    createReport(request: CreateReportRequest) {
+      return client.post('report/', { json: request }).json<Report>();
     },
   };
 }
